@@ -1,0 +1,42 @@
+name: Deploy VM
+
+on:
+    pull_request:
+        branches:
+            - main
+        paths: 
+            - 'infra/**'
+            - '.github/workflows/deploy-vm.yml'
+    push:
+        branches:
+            - main
+        paths:
+            - 'infra/**'
+            - '.github/workflows/deploy-vm.yml'
+            
+permissions:
+    id-token: write
+    contents: read         
+
+jobs:
+    what-if:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+              
+            - name: Log in to Azure
+              uses: azure/login@v2
+              with:
+                  client-id: ${{ vars.AZURE_CLIENT_ID }}
+                  tenant-id: ${{ vars.AZURE_TENANT_ID }}
+                  subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+            - name: What-if
+              env:
+                ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+              run: |
+                az deployment group what-if \
+                --resource-group rg-avdplatform-lab \
+                --parameters infra/vm.bicepparam
