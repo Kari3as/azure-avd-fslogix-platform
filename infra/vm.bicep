@@ -67,6 +67,7 @@ resource vm'Microsoft.Compute/virtualMachines@2026-04-01'={
       }
       osDisk:{
         createOption: 'FromImage'
+        deleteOption: 'Delete'
         managedDisk:{
           storageAccountType: 'StandardSSD_LRS'
         }
@@ -76,6 +77,9 @@ resource vm'Microsoft.Compute/virtualMachines@2026-04-01'={
       networkInterfaces:[
         {
           id: nic.id
+          properties: {
+            deleteOption: 'Delete'
+          }
         }
       ]
     }
